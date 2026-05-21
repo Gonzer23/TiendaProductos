@@ -1,0 +1,146 @@
+﻿@page "/alimentos"
+@rendermode InteractiveServer
+
+@using TiendaProductos.Models
+@using TiendaProductos.Services
+@inject AlimentoJsonService AlimentoService
+
+<h3>Ingreso de Productos - Alimentos</h3>
+
+<EditForm Model="alimentoActual" OnValidSubmit="GuardarAlimento">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Código del producto</label>
+        <InputText class="form-control" @bind-Value="alimentoActual.Codigo" />
+        <ValidationMessage For="@(() => alimentoActual.Codigo)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Nombre del producto</label>
+        <InputText class="form-control" @bind-Value="alimentoActual.Nombre" />
+        <ValidationMessage For="@(() => alimentoActual.Nombre)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Descripción del producto</label>
+        <InputTextArea class="form-control" @bind-Value="alimentoActual.Descripcion" />
+        <ValidationMessage For="@(() => alimentoActual.Descripcion)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Precio de compra</label>
+        <InputNumber class="form-control" @bind-Value="alimentoActual.PrecioCompra" />
+        <ValidationMessage For="@(() => alimentoActual.PrecioCompra)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Precio de venta</label>
+        <InputNumber class="form-control" @bind-Value="alimentoActual.PrecioVenta" />
+        <ValidationMessage For="@(() => alimentoActual.PrecioVenta)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Fecha de vencimiento</label>
+        <InputDate class="form-control" @bind-Value="alimentoActual.FechaVencimiento" />
+        <ValidationMessage For="@(() => alimentoActual.FechaVencimiento)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Unidad de medida</label>
+        <InputSelect class="form-control" @bind-Value="alimentoActual.UnidadMedida">
+            <option value="">Seleccione unidad</option>
+            <option value="Litros">Litros</option>
+            <option value="Libras">Libras</option>
+            <option value="Kilogramos">Kilogramos</option>
+            <option value="Unidades">Unidades</option>
+            <option value="Gramos">Gramos</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => alimentoActual.UnidadMedida)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Guardar alimento
+    </button>
+
+    <button type="button" class="btn btn-secondary ms-2" @onclick="LimpiarFormulario">
+        Limpiar
+    </button>
+</EditForm>
+
+<hr />
+
+<h4>Listado de alimentos ingresados</h4>
+
+<p>
+    <strong>Total de alimentos registrados:</strong> @alimentos.Count
+</p>
+
+@if (alimentos.Count == 0)
+{
+    <p>No hay alimentos registrados.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Precio compra</th>
+                <th>Precio venta</th>
+                <th>Fecha vencimiento</th>
+                <th>Unidad medida</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var alimento in alimentos)
+            {
+                <tr>
+                    <td>@alimento.Codigo</td>
+                    <td>@alimento.Nombre</td>
+                    <td>@alimento.Descripcion</td>
+                    <td>Q @alimento.PrecioCompra</td>
+                    <td>Q @alimento.PrecioVenta</td>
+                    <td>@alimento.FechaVencimiento.ToShortDateString()</td>
+                    <td>@alimento.UnidadMedida</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private Alimento alimentoActual = new Alimento();
+    private List<Alimento> alimentos = new List<Alimento>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        alimentos = await AlimentoService.ObtenerAlimentosAsync();
+    }
+
+    private async Task GuardarAlimento()
+    {
+        alimentos.Add(new Alimento
+        {
+            Codigo = alimentoActual.Codigo,
+            Nombre = alimentoActual.Nombre,
+            Descripcion = alimentoActual.Descripcion,
+            PrecioCompra = alimentoActual.PrecioCompra,
+            PrecioVenta = alimentoActual.PrecioVenta,
+            FechaVencimiento = alimentoActual.FechaVencimiento,
+            UnidadMedida = alimentoActual.UnidadMedida
+        });
+
+        await AlimentoService.GuardarAlimentosAsync(alimentos);
+
+        LimpiarFormulario();
+    }
+
+    private void LimpiarFormulario()
+    {
+        alimentoActual = new Alimento();
+    }
+}
